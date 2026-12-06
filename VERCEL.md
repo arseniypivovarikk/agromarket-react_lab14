@@ -1,0 +1,4 @@
+# ЛР14: один проект на Vercel
+Загрузите всё содержимое архива в один GitHub репозиторий. Vercel → Import → Vite; Build Command: npm run vercel-build; Output Directory: dist; Install: npm ci. Удалите старую VITE_API_URL из Environment Variables (production API работает через /api).
+Без базы доступен демонстрационный каталог, покупки отключены. Для полного функционала подключите Neon DATABASE_URL, случайный JWT_SECRET (32+ символов), при первом деплое при желании FARMER_EMAIL и FARMER_PASSWORD (12+ символов). Redeploy. Build применяет миграции и наполняет пустую базу один раз; существующие товары не изменяются. Используйте отдельные базы для ЛР13 и ЛР14, чтобы не смешивать версии. Не используйте production DB для preview deployments; задайте отдельную базу или оставьте preview в демо-режиме.
+Проверка: /api/health, /api/products, регистрация и заказ. Render не нужен. Без PostgreSQL и секретов полноценная работа невозможна.
