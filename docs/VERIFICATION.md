@@ -1,0 +1,1 @@
+Фактическая проверка: Vite production build успешен; Vitest 18/18 клиентских тестов зелёные; node --check всех серверных JS успешен. Написано 25 API integration тестов (14 старых + 11 новых) и 4 E2E/smoke. PostgreSQL и Docker в текущем окружении отсутствуют: API integration и браузерные E2E требуют локального стенда/CI. Реальные GitHub Actions, PR и релизы не запускались.
