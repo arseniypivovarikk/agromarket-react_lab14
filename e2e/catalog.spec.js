@@ -1,0 +1,1 @@
+import {test,expect} from '@playwright/test';test('@smoke корзина открывается',async({page})=>{await page.goto('/cart');await expect(page.getByRole('heading',{name:'Корзина'})).toBeVisible()});test('@smoke каталог',async({page})=>{await page.goto('/');await expect(page.getByTestId('product-card').first()).toBeVisible()});
