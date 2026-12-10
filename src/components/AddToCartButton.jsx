@@ -1,0 +1,1 @@
+import {useCart} from '../context/CartContext';export default function AddToCartButton({product}){const {items,add}=useCart();const n=items.find(i=>i.productId===product.id)?.quantity||0;return <><button disabled={!product.stock||n>=Math.min(product.stock,100)} onClick={()=>add(product)}>{product.stock?'В корзину':'Нет в наличии'}</button>{n>0&&<small>В корзине: {n}</small>}</>}
