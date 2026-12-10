@@ -1,0 +1,62 @@
+name: CI
+on: [push, pull_request]
+jobs:
+  client:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+  api:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env: {POSTGRES_USER: agro, POSTGRES_PASSWORD: test, POSTGRES_DB: agromarket_test}
+        ports: ['5432:5432']
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgresql://agro:test@localhost:5432/agromarket_test
+      JWT_SECRET: ci-only-test-secret-at-least-32-characters
+    defaults:
+      run: {working-directory: agromarket-server}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - run: npm ci
+      - run: npm run migrate
+      - run: npm run migrate
+      - run: npm test
+  e2e:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env: {POSTGRES_USER: agro, POSTGRES_PASSWORD: test, POSTGRES_DB: agromarket}
+        ports: ['5432:5432']
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgresql://agro:test@localhost:5432/agromarket
+      JWT_SECRET: ci-only-test-secret-at-least-32-characters
+      NODE_ENV: test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - run: npm ci
+      - run: npm ci --prefix agromarket-server
+      - run: npm run migrate --prefix agromarket-server
+      - run: npm run seed --prefix agromarket-server
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          npm start --prefix agromarket-server &
+          npm run dev -- --host localhost &
+          for i in {1..30}; do
+            if curl -fsS http://localhost:3000/api/health && curl -fsS http://localhost:5173/ >/dev/null; then break; fi
+            sleep 2
+          done
+          npm run e2e -- --workers=1
