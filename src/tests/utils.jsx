@@ -1,0 +1,1 @@
+import {render} from '@testing-library/react';import {MemoryRouter} from 'react-router-dom';import {CartProvider} from '../context/CartContext';export const wrap=(ui,route='/')=>render(<MemoryRouter initialEntries={[route]}><CartProvider>{ui}</CartProvider></MemoryRouter>);
